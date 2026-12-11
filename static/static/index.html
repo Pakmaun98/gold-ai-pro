@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLD AI PRO</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 15px;
+  background: #0b0e14;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 20px;
+  background: #151c27;
+  color: #e7b84b;
+  font-size: 23px;
+  font-weight: bold;
+}
+h2 { color: #e7b84b; }
+.card {
+  background: #151c27;
+  border: 1px solid #344052;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 15px 0;
+}
+.label { color: #9aa7b8; font-size: 13px; }
+.value {
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+.gold { color: #e7b84b; }
+.green { color: #27c184; }
+.red { color: #ef6262; }
+button {
+  background: #e7b84b;
+  color: #111;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+td, th {
+  padding: 12px 5px;
+  border-bottom: 1px solid #344052;
+  text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<header>GOLD AI PRO</header>
+
+<h2>XAUUSD SMART ENTRY</h2>
+<p style="color:#9aa7b8">
+TradingView V24 Signal Dashboard
+</p>
+
+<div class="card">
+  <div class="label">SIGNAL TERKINI</div>
+  <div class="value gold" id="latest">
+    MENUNGGU SIGNAL
+  </div>
+</div>
+
+<div class="card">
+  <div class="label">HARGA ENTRY</div>
+  <div class="value" id="price">---</div>
+</div>
+
+<div class="card">
+  <div class="label">MASA SIGNAL</div>
+  <div class="value" id="time">---</div>
+</div>
+
+<div class="card">
+  <h3>SEJARAH SIGNAL</h3>
+  <button onclick="loadSignals()">REFRESH</button>
+  <br><br>
+  <table>
+    <thead>
+      <tr>
+        <th>Masa</th>
+        <th>Signal</th>
+        <th>Harga</th>
+      </tr>
+    </thead>
+    <tbody id="rows">
+      <tr><td colspan="3">Belum ada signal.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p style="color:#9aa7b8;font-size:12px">
+GOLD AI PRO | XAUUSD Trading Assistant
+</p>
+
+<script>
+async function loadSignals() {
+  try {
+    const response = await fetch('/api/signals');
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+
+    if (!data.length) return;
+
+    const signal = data[0];
+
+    document.getElementById('latest').textContent =
+      signal.action;
+
+    document.getElementById('price').textContent =
+      signal.price || '---';
+
+    document.getElementById('time').textContent =
+      new Date(signal.received_at).toLocaleString();
+
+    document.getElementById('rows').innerHTML =
+      data.map(s => `
+        <tr>
+          <td>${new Date(s.received_at).toLocaleTimeString()}</td>
+          <td>${s.action}</td>
+          <td>${s.price || '---'}</td>
+        </tr>
+      `).join('');
+
+  } catch(error) {
+    console.log('Server belum aktif');
+  }
+}
+
+loadSignals();
+setInterval(loadSignals, 10000);
+</script>
+
+</body>
+</html>
